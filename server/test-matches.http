@@ -1,0 +1,238 @@
+### Test Intelligent Matching System
+### Use REST Client extension in VS Code
+
+@baseUrl = http://localhost:5000/api
+@token = 
+@matchId = 
+@userId = 
+
+### 1. Get Match Recommendations
+GET {{baseUrl}}/matches/recommendations
+Authorization: Bearer {{token}}
+
+### 2. Get Match Recommendations (should be cached on second call)
+GET {{baseUrl}}/matches/recommendations
+Authorization: Bearer {{token}}
+
+### 3. Calculate Match Score with Specific User
+GET {{baseUrl}}/matches/score/{{userId}}
+Authorization: Bearer {{token}}
+
+### 4. Calculate Match Score with Self (Should fail)
+GET {{baseUrl}}/matches/score/{{userId}}
+Authorization: Bearer {{token}}
+
+### 5. Save a Match
+POST {{baseUrl}}/matches/save
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "otherUserId": "{{userId}}",
+  "matchScore": 85,
+  "commonSkills": ["React", "Node.js", "MongoDB"]
+}
+
+### 6. Save Match - Missing User ID (Should fail)
+POST {{baseUrl}}/matches/save
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "matchScore": 85
+}
+
+### 7. Connect with a Match
+POST {{baseUrl}}/matches/connect/{{matchId}}
+Authorization: Bearer {{token}}
+
+### 8. Connect with Invalid Match ID (Should fail)
+POST {{baseUrl}}/matches/connect/invalid-id
+Authorization: Bearer {{token}}
+
+### 9. Get Connected Matches
+GET {{baseUrl}}/matches/connected
+Authorization: Bearer {{token}}
+
+### 10. Dismiss a Match
+DELETE {{baseUrl}}/matches/dismiss/{{matchId}}
+Authorization: Bearer {{token}}
+
+### 11. Dismiss Invalid Match (Should fail)
+DELETE {{baseUrl}}/matches/dismiss/507f1f77bcf86cd799439999
+Authorization: Bearer {{token}}
+
+### 12. Get Recommendations Without Token (Should fail)
+GET {{baseUrl}}/matches/recommendations
+
+### 13. Try to Connect to Someone Else's Match (Should fail with 403)
+POST {{baseUrl}}/matches/connect/{{matchId}}
+Authorization: Bearer {{token}}
+
+###############################################
+### Complete Workflow Test
+###############################################
+
+### Step 1: Register User 1
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alice Developer",
+  "email": "alice@example.com",
+  "password": "Test123456",
+  "bio": "React expert looking to learn Python",
+  "location": "San Francisco, CA"
+}
+
+### Step 2: Update User 1 Skills
+# Copy token from Step 1 response
+PUT {{baseUrl}}/profile/skills/offered
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsOffered": [
+    {
+      "name": "React",
+      "category": "Frontend",
+      "experienceLevel": "expert",
+      "description": "5+ years building React apps"
+    },
+    {
+      "name": "JavaScript",
+      "category": "Programming",
+      "experienceLevel": "advanced",
+      "description": "10 years experience"
+    }
+  ]
+}
+
+### Step 3: Update User 1 Skills Wanted
+PUT {{baseUrl}}/profile/skills/wanted
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsWanted": [
+    {
+      "name": "Python",
+      "category": "Backend",
+      "desiredLevel": "intermediate"
+    },
+    {
+      "name": "Machine Learning",
+      "category": "AI/ML",
+      "desiredLevel": "beginner"
+    }
+  ]
+}
+
+### Step 4: Update User 1 Availability
+PUT {{baseUrl}}/profile/availability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["09:00-12:00", "14:00-17:00"]
+    },
+    {
+      "day": "wednesday",
+      "timeSlots": ["10:00-13:00"]
+    },
+    {
+      "day": "friday",
+      "timeSlots": ["15:00-18:00"]
+    }
+  ]
+}
+
+### Step 5: Register User 2 (Complementary Skills)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Bob Engineer",
+  "email": "bob@example.com",
+  "password": "Test123456",
+  "bio": "Python developer learning React",
+  "location": "San Francisco, CA"
+}
+
+### Step 6: Update User 2 Skills (complementary to User 1)
+# Copy token from Step 5 response
+PUT {{baseUrl}}/profile/skills/offered
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsOffered": [
+    {
+      "name": "Python",
+      "category": "Backend",
+      "experienceLevel": "expert",
+      "description": "8 years Python development"
+    },
+    {
+      "name": "Django",
+      "category": "Backend",
+      "experienceLevel": "advanced",
+      "description": "Building web applications"
+    }
+  ]
+}
+
+### Step 7: Update User 2 Skills Wanted
+PUT {{baseUrl}}/profile/skills/wanted
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsWanted": [
+    {
+      "name": "React",
+      "category": "Frontend",
+      "desiredLevel": "intermediate"
+    },
+    {
+      "name": "JavaScript",
+      "category": "Programming",
+      "desiredLevel": "advanced"
+    }
+  ]
+}
+
+### Step 8: Update User 2 Availability (overlapping with User 1)
+PUT {{baseUrl}}/profile/availability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["10:00-12:00"]
+    },
+    {
+      "day": "wednesday",
+      "timeSlots": ["11:00-14:00"]
+    }
+  ]
+}
+
+### Step 9: Get Matches for User 1 (Should show User 2 with high score)
+# Use User 1 token
+GET {{baseUrl}}/matches/recommendations
+Authorization: Bearer {{token}}
+
+### Step 10: Connect User 1 with User 2
+# Use matchId from Step 9 response
+POST {{baseUrl}}/matches/connect/{{matchId}}
+Authorization: Bearer {{token}}
+
+### Step 11: View Connected Matches
+GET {{baseUrl}}/matches/connected
+Authorization: Bearer {{token}}

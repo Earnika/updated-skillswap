@@ -1,0 +1,282 @@
+### Test Session Booking & Management System
+### Use REST Client extension in VS Code
+
+@baseUrl = http://localhost:5000/api
+@learnerToken = 
+@teacherToken = 
+@sessionId = 
+
+### 1. Create Session Request (Learner)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_USER_ID",
+  "skill": "React",
+  "scheduledDate": "2025-10-25T14:00:00.000Z",
+  "duration": 60,
+  "notes": "I want to learn React hooks and state management",
+  "creditsUsed": 1
+}
+
+### 2. Create Session - Insufficient Credits (Should fail)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_USER_ID",
+  "skill": "React",
+  "scheduledDate": "2025-10-25T14:00:00.000Z",
+  "duration": 60,
+  "creditsUsed": 100
+}
+
+### 3. Create Session - Past Date (Should fail)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_USER_ID",
+  "skill": "React",
+  "scheduledDate": "2020-10-25T14:00:00.000Z",
+  "duration": 60
+}
+
+### 4. Accept Session (Teacher)
+PUT {{baseUrl}}/sessions/{{sessionId}}/accept
+Authorization: Bearer {{teacherToken}}
+
+### 5. Accept Session - Not Teacher (Should fail with 403)
+PUT {{baseUrl}}/sessions/{{sessionId}}/accept
+Authorization: Bearer {{learnerToken}}
+
+### 6. Decline Session (Teacher)
+PUT {{baseUrl}}/sessions/{{sessionId}}/decline
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "reason": "I'm not available at that time. Please suggest another slot."
+}
+
+### 7. Cancel Session (Either Party)
+PUT {{baseUrl}}/sessions/{{sessionId}}/cancel
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Emergency came up, need to reschedule"
+}
+
+### 8. Complete Session
+PUT {{baseUrl}}/sessions/{{sessionId}}/complete
+Authorization: Bearer {{learnerToken}}
+
+### 9. Complete Future Session (Should fail)
+PUT {{baseUrl}}/sessions/{{sessionId}}/complete
+Authorization: Bearer {{learnerToken}}
+
+### 10. Get My Sessions (All)
+GET {{baseUrl}}/sessions/my-sessions
+Authorization: Bearer {{learnerToken}}
+
+### 11. Get Upcoming Sessions
+GET {{baseUrl}}/sessions/my-sessions?type=upcoming
+Authorization: Bearer {{learnerToken}}
+
+### 12. Get Past Sessions
+GET {{baseUrl}}/sessions/my-sessions?type=past
+Authorization: Bearer {{learnerToken}}
+
+### 13. Get Pending Sessions
+GET {{baseUrl}}/sessions/my-sessions?status=pending
+Authorization: Bearer {{teacherToken}}
+
+### 14. Get Sessions by Date Range
+GET {{baseUrl}}/sessions/my-sessions?startDate=2025-10-01&endDate=2025-10-31
+Authorization: Bearer {{learnerToken}}
+
+### 15. Get Session Details
+GET {{baseUrl}}/sessions/{{sessionId}}
+Authorization: Bearer {{learnerToken}}
+
+### 16. Get Session Details - Not Authorized (Should fail)
+GET {{baseUrl}}/sessions/{{sessionId}}
+Authorization: Bearer DIFFERENT_USER_TOKEN
+
+### 17. Get Sessions Without Token (Should fail)
+GET {{baseUrl}}/sessions/my-sessions
+
+###############################################
+### Complete Workflow Test
+###############################################
+
+### Step 1: Register Learner
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alice Learner",
+  "email": "alice.learner@example.com",
+  "password": "Test123456",
+  "bio": "Want to learn React"
+}
+
+### Step 2: Register Teacher
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Bob Teacher",
+  "email": "bob.teacher@example.com",
+  "password": "Test123456",
+  "bio": "React expert"
+}
+
+### Step 3: Teacher Adds Skills
+# Use teacher token from Step 2
+PUT {{baseUrl}}/profile/skills/offered
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "skillsOffered": [
+    {
+      "name": "React",
+      "category": "Frontend",
+      "experienceLevel": "expert",
+      "description": "5+ years React experience"
+    }
+  ]
+}
+
+### Step 4: Teacher Sets Availability
+PUT {{baseUrl}}/profile/availability
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["14:00-17:00"]
+    },
+    {
+      "day": "wednesday",
+      "timeSlots": ["10:00-13:00"]
+    }
+  ]
+}
+
+### Step 5: Learner Requests Session
+# Use learner token from Step 1
+# Use teacher ID from Step 2
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_ID_FROM_STEP_2",
+  "skill": "React",
+  "scheduledDate": "2025-10-28T14:00:00.000Z",
+  "duration": 60,
+  "notes": "Want to learn React hooks and context API"
+}
+
+### Step 6: Teacher Views Pending Sessions
+GET {{baseUrl}}/sessions/my-sessions?status=pending
+Authorization: Bearer {{teacherToken}}
+
+### Step 7: Teacher Accepts Session
+# Use session ID from Step 5
+PUT {{baseUrl}}/sessions/{{sessionId}}/accept
+Authorization: Bearer {{teacherToken}}
+
+### Step 8: Learner Views Upcoming Sessions
+GET {{baseUrl}}/sessions/my-sessions?type=upcoming
+Authorization: Bearer {{learnerToken}}
+
+### Step 9: Get Session Details (with meeting link)
+GET {{baseUrl}}/sessions/{{sessionId}}
+Authorization: Bearer {{learnerToken}}
+
+### Step 10: Cancel Session (>24hrs notice - should refund)
+PUT {{baseUrl}}/sessions/{{sessionId}}/cancel
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Need to reschedule due to conflict"
+}
+
+### Step 11: Check Learner Credits (should be refunded)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{learnerToken}}
+
+###############################################
+### Edge Cases & Error Handling
+###############################################
+
+### Test: Double Booking Prevention
+# Create first session
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_ID",
+  "skill": "React",
+  "scheduledDate": "2025-10-30T14:00:00.000Z",
+  "duration": 60
+}
+
+# Try to create overlapping session (should fail)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer ANOTHER_LEARNER_TOKEN
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_ID",
+  "skill": "React",
+  "scheduledDate": "2025-10-30T14:30:00.000Z",
+  "duration": 60
+}
+
+### Test: Session with Self (Should fail)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "SAME_USER_ID",
+  "skill": "React",
+  "scheduledDate": "2025-10-30T14:00:00.000Z",
+  "duration": 60
+}
+
+### Test: Invalid Duration (Should fail)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_ID",
+  "skill": "React",
+  "scheduledDate": "2025-10-30T14:00:00.000Z",
+  "duration": 300
+}
+
+### Test: Skill Not Offered (Should fail)
+POST {{baseUrl}}/sessions/request
+Authorization: Bearer {{learnerToken}}
+Content-Type: application/json
+
+{
+  "teacherId": "TEACHER_ID",
+  "skill": "Quantum Physics",
+  "scheduledDate": "2025-10-30T14:00:00.000Z",
+  "duration": 60
+}

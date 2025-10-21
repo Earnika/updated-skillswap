@@ -1,0 +1,214 @@
+# SkillSwap Network - Installation Commands
+# Copy and paste these commands to set up your project
+
+# ============================================
+# STEP 1: BACKEND SETUP
+# ============================================
+
+# Navigate to backend directory
+cd backend
+
+# Install all dependencies
+npm install
+
+# Create .env file (Windows)
+copy .env.example .env
+
+# Create .env file (Mac/Linux)
+# cp .env.example .env
+
+# Edit .env file with your settings:
+# PORT=5000
+# MONGODB_URI=mongodb://localhost:27017/skillswap_network
+# JWT_SECRET=your_secret_key_here
+# NODE_ENV=development
+
+
+# ============================================
+# STEP 2: FRONTEND SETUP
+# ============================================
+
+# Navigate to frontend directory (from root)
+cd ../frontend
+
+# Install all dependencies
+npm install
+
+# Create .env file (Windows)
+copy .env.example .env
+
+# Create .env file (Mac/Linux)
+# cp .env.example .env
+
+# Edit .env file:
+# VITE_API_URL=http://localhost:5000/api
+
+
+# ============================================
+# STEP 3: START MONGODB
+# ============================================
+
+# Windows
+net start MongoDB
+
+# Mac (if installed via Homebrew)
+# brew services start mongodb-community
+
+# Linux
+# sudo systemctl start mongod
+
+# Verify MongoDB is running
+# mongosh
+
+
+# ============================================
+# STEP 4: RUN BACKEND (Terminal 1)
+# ============================================
+
+cd backend
+npm run dev
+
+# You should see:
+# ✅ MongoDB Connected Successfully
+# 🚀 Server running on port 5000
+
+
+# ============================================
+# STEP 5: RUN FRONTEND (Terminal 2)
+# ============================================
+
+cd frontend
+npm run dev
+
+# You should see:
+# ➜  Local:   http://localhost:3000/
+
+
+# ============================================
+# STEP 6: OPEN IN BROWSER
+# ============================================
+
+# Navigate to: http://localhost:3000
+
+
+# ============================================
+# OPTIONAL: BUILD FOR PRODUCTION
+# ============================================
+
+# Backend (from backend directory)
+npm start
+
+# Frontend (from frontend directory)
+npm run build
+npm run preview
+
+
+# ============================================
+# TROUBLESHOOTING COMMANDS
+# ============================================
+
+# Clear npm cache
+npm cache clean --force
+
+# Reinstall dependencies
+rm -rf node_modules
+npm install
+
+# Check Node version (should be v16+)
+node --version
+
+# Check npm version
+npm --version
+
+# Check MongoDB status (Windows)
+sc query MongoDB
+
+# Kill process on port 5000 (Windows)
+# netstat -ano | findstr :5000
+# taskkill /PID <PID> /F
+
+# Kill process on port 5000 (Mac/Linux)
+# lsof -ti:5000 | xargs kill -9
+
+
+# ============================================
+# GIT COMMANDS (Optional)
+# ============================================
+
+# Initialize git repository
+git init
+
+# Add all files
+git add .
+
+# Commit
+git commit -m "Initial commit: SkillSwap Network MERN application"
+
+# Add remote repository
+# git remote add origin <your-repo-url>
+
+# Push to remote
+# git push -u origin main
+
+
+# ============================================
+# TESTING THE APPLICATION
+# ============================================
+
+# 1. Register a new user at http://localhost:3000/register
+# 2. Login with your credentials
+# 3. Create a skill from the dashboard
+# 4. Browse skills at http://localhost:3000/skills
+# 5. Book a skill (use another account)
+# 6. Manage bookings at http://localhost:3000/bookings
+
+
+# ============================================
+# USEFUL DEVELOPMENT COMMANDS
+# ============================================
+
+# Backend - Watch for changes
+cd backend
+npm run dev
+
+# Frontend - Hot reload
+cd frontend
+npm run dev
+
+# Check for outdated packages
+npm outdated
+
+# Update packages
+npm update
+
+# Install specific package
+npm install <package-name>
+
+
+# ============================================
+# ENVIRONMENT SETUP CHECKLIST
+# ============================================
+
+# ✅ Node.js installed (v16+)
+# ✅ MongoDB installed and running
+# ✅ npm or yarn installed
+# ✅ Git installed (optional)
+# ✅ Code editor (VS Code recommended)
+# ✅ Backend dependencies installed
+# ✅ Frontend dependencies installed
+# ✅ .env files created and configured
+# ✅ MongoDB connection successful
+# ✅ Backend server running on port 5000
+# ✅ Frontend server running on port 3000
+# ✅ Application accessible in browser
+
+
+# ============================================
+# SUCCESS! 🎉
+# ============================================
+
+# Your SkillSwap Network is now running!
+# Backend API: http://localhost:5000
+# Frontend App: http://localhost:3000
+
+# Happy Coding! 💻✨

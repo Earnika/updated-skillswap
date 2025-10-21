@@ -1,0 +1,101 @@
+### Test Authentication Endpoints
+### Use REST Client extension in VS Code to run these tests
+
+@baseUrl = http://localhost:5000/api
+@token = 
+
+### Health Check
+GET {{baseUrl}}/health
+
+### 1. Register New User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "password": "Test123456",
+  "bio": "Testing the authentication system",
+  "location": "Test City"
+}
+
+### 2. Register with Validation Error (weak password)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test2@example.com",
+  "password": "weak"
+}
+
+### 3. Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Test123456"
+}
+
+### 4. Login with Wrong Password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrongpassword"
+}
+
+### 5. Get Profile (Protected - Replace token)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+
+### 6. Get Profile Without Token (Should fail)
+GET {{baseUrl}}/auth/profile
+
+### 7. Update Profile (Protected - Replace token)
+PUT {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Test User",
+  "bio": "Updated bio for testing",
+  "location": "New Test City",
+  "skillsOffered": [
+    {
+      "name": "JavaScript",
+      "category": "Programming",
+      "experienceLevel": "advanced",
+      "description": "5 years of experience"
+    }
+  ],
+  "skillsWanted": [
+    {
+      "name": "Python",
+      "category": "Programming",
+      "desiredLevel": "intermediate"
+    }
+  ],
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["10:00-12:00", "14:00-16:00"]
+    },
+    {
+      "day": "friday",
+      "timeSlots": ["15:00-18:00"]
+    }
+  ]
+}
+
+### 8. Update Profile with Invalid Data
+PUT {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "invalid-email"
+}

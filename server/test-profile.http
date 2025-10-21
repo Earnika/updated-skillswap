@@ -1,0 +1,196 @@
+### Test Profile & Skills Management Endpoints
+### Use REST Client extension in VS Code
+
+@baseUrl = http://localhost:5000/api
+@token = 
+@userId = 
+
+### 1. Update Skills Offered
+PUT {{baseUrl}}/profile/skills/offered
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsOffered": [
+    {
+      "name": "React",
+      "category": "Web Development",
+      "experienceLevel": "expert",
+      "description": "5+ years building React applications"
+    },
+    {
+      "name": "Node.js",
+      "category": "Backend Development",
+      "experienceLevel": "advanced",
+      "description": "Building scalable REST APIs"
+    },
+    {
+      "name": "MongoDB",
+      "category": "Database",
+      "experienceLevel": "intermediate",
+      "description": "NoSQL database design"
+    }
+  ]
+}
+
+### 2. Update Skills Offered - Validation Error (invalid experience level)
+PUT {{baseUrl}}/profile/skills/offered
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsOffered": [
+    {
+      "name": "React",
+      "category": "Web Development",
+      "experienceLevel": "master",
+      "description": "Invalid level"
+    }
+  ]
+}
+
+### 3. Update Skills Wanted
+PUT {{baseUrl}}/profile/skills/wanted
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsWanted": [
+    {
+      "name": "Python",
+      "category": "Programming",
+      "desiredLevel": "intermediate"
+    },
+    {
+      "name": "Machine Learning",
+      "category": "AI/ML",
+      "desiredLevel": "beginner"
+    },
+    {
+      "name": "Docker",
+      "category": "DevOps",
+      "desiredLevel": "advanced"
+    }
+  ]
+}
+
+### 4. Update Skills Wanted - Validation Error (short name)
+PUT {{baseUrl}}/profile/skills/wanted
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "skillsWanted": [
+    {
+      "name": "C",
+      "category": "Programming",
+      "desiredLevel": "beginner"
+    }
+  ]
+}
+
+### 5. Update Availability
+PUT {{baseUrl}}/profile/availability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["09:00-12:00", "14:00-17:00"]
+    },
+    {
+      "day": "wednesday",
+      "timeSlots": ["10:00-13:00", "15:00-18:00"]
+    },
+    {
+      "day": "friday",
+      "timeSlots": ["13:00-16:00"]
+    }
+  ]
+}
+
+### 6. Update Availability - Validation Error (invalid time format)
+PUT {{baseUrl}}/profile/availability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["9am-12pm"]
+    }
+  ]
+}
+
+### 7. Update Availability - Logic Error (end before start)
+PUT {{baseUrl}}/profile/availability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "availability": [
+    {
+      "day": "monday",
+      "timeSlots": ["17:00-15:00"]
+    }
+  ]
+}
+
+### 8. Upload Avatar
+POST {{baseUrl}}/profile/avatar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "avatar": "https://i.pravatar.cc/300"
+}
+
+### 9. Upload Avatar - Invalid URL
+POST {{baseUrl}}/profile/avatar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "avatar": "not-a-valid-url"
+}
+
+### 10. Get User Profile by ID
+GET {{baseUrl}}/profile/{{userId}}
+
+### 11. Get User Profile - Invalid ID
+GET {{baseUrl}}/profile/invalid-id-format
+
+### 12. Search Users by Skill
+GET {{baseUrl}}/profile/search?skill=react
+
+### 13. Search Users by Category
+GET {{baseUrl}}/profile/search?category=web development
+
+### 14. Search Users by Experience Level
+GET {{baseUrl}}/profile/search?experienceLevel=expert
+
+### 15. Search Users - Multiple Filters
+GET {{baseUrl}}/profile/search?skill=react&experienceLevel=expert&location=san francisco
+
+### 16. Get All Users (Page 1)
+GET {{baseUrl}}/profile/all?page=1&limit=10
+
+### 17. Get All Users (Page 2)
+GET {{baseUrl}}/profile/all?page=2&limit=5
+
+### 18. Update Skills Without Token (Should fail)
+PUT {{baseUrl}}/profile/skills/offered
+Content-Type: application/json
+
+{
+  "skillsOffered": [
+    {
+      "name": "React",
+      "category": "Web Development",
+      "experienceLevel": "expert"
+    }
+  ]
+}
