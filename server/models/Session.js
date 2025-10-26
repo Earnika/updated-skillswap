@@ -46,6 +46,20 @@ const sessionSchema = new mongoose.Schema({
     trim: true,
     match: [/^https?:\/\/.+/, 'Please provide a valid URL']
   },
+  videoRoomId: {
+    type: String,
+    trim: true
+  },
+  videoCallStarted: {
+    type: Date
+  },
+  videoCallEnded: {
+    type: Date
+  },
+  actualDuration: {
+    type: Number,
+    min: [0, 'Actual duration cannot be negative']
+  },
   notes: {
     type: String,
     trim: true,

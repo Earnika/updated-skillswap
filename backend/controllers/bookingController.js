@@ -75,7 +75,7 @@ exports.createBooking = async (req, res) => {
 // @access  Private
 exports.getMyBookings = async (req, res) => {
   try {
-    const { status, type = 'all' } = req.query;
+    const { status, type = 'all', page = 1, limit = 10 } = req.query;
 
     let query = {};
 
@@ -97,11 +97,21 @@ exports.getMyBookings = async (req, res) => {
       .populate('skill', 'title category')
       .populate('provider', 'name avatar')
       .populate('requester', 'name avatar')
+      .limit(limit * 1)
+      .skip((page - 1) * limit)
       .sort({ scheduledDate: -1 });
+
+    const count = await Booking.countDocuments(query);
 
     res.status(200).json({
       success: true,
       data: bookings,
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(count / limit),
+        totalBookings: count,
+        hasMore: page * limit < count,
+      },
     });
   } catch (error) {
     res.status(500).json({

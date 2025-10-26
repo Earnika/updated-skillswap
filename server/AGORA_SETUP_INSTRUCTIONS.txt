@@ -1,0 +1,65 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    AGORA VIDEO CALL SETUP INSTRUCTIONS                     ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📋 STEP 1: INSTALL BACKEND DEPENDENCY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Run this command in the /server directory:
+
+    npm install agora-access-token
+
+
+🔑 STEP 2: GET AGORA CREDENTIALS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Go to: https://www.agora.io/
+2. Sign up for a FREE account
+3. Create a new project in the Agora Console
+4. Copy your APP ID
+5. Enable APP CERTIFICATE and copy it
+
+
+⚙️  STEP 3: UPDATE .ENV FILE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Add these lines to your /server/.env file:
+
+    AGORA_APP_ID=paste_your_app_id_here
+    AGORA_APP_CERTIFICATE=paste_your_app_certificate_here
+
+⚠️  IMPORTANT: Replace the placeholder values with your actual credentials!
+
+
+🚀 STEP 4: RESTART SERVER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    npm run dev
+
+
+✅ VERIFICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+To verify the setup:
+1. Create a session and accept it
+2. Wait until 15 minutes before the scheduled time
+3. Click "Join Video Call" button
+4. Allow camera/microphone permissions
+5. You should see the video interface!
+
+
+📚 DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+For detailed documentation, see: VIDEO_CALL_SETUP.md
+
+
+💡 QUICK TIPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Agora free tier: 10,000 minutes/month
+• Tokens expire after 4 hours
+• Users can join 15 minutes before scheduled time
+• Session auto-completes when call ends
+• All video controls are built-in (mute, screen share, etc.)
+
+
+🔒 SECURITY NOTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️  NEVER commit your .env file to version control!
+⚠️  Keep your Agora credentials secure!
+
+╚════════════════════════════════════════════════════════════════════════════╝

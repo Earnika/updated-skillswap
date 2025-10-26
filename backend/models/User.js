@@ -96,4 +96,12 @@ userSchema.methods.getPublicProfile = function () {
   return user;
 };
 
+// Indexes for performance optimization
+// Note: email index already created by unique: true in schema
+userSchema.index({ 'skillsOffered': 1 });
+userSchema.index({ 'skillsWanted': 1 });
+userSchema.index({ location: 1 });
+userSchema.index({ isActive: 1 });
+userSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('User', userSchema);

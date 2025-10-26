@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import { generateToken } from '../utils/tokenUtils.js';
+import Transaction from '../models/Transaction.js';
 
 /**
  * @desc    Register a new user
@@ -26,8 +27,23 @@ export const register = async (req, res) => {
       password,
       avatar,
       bio,
-      location
+      location,
+      skillCredits: 5 // Initial bonus credits
     });
+
+    // Create initial bonus transaction
+    try {
+      await Transaction.create({
+        user: user._id,
+        type: 'bonus',
+        amount: 5,
+        reason: 'Welcome bonus - 5 free credits',
+        balanceAfter: 5
+      });
+    } catch (transactionError) {
+      console.error('Error creating initial transaction:', transactionError);
+      // Continue even if transaction fails
+    }
 
     // Generate token
     const token = generateToken(user._id);

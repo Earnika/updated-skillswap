@@ -18,10 +18,31 @@ const matchSchema = new mongoose.Schema({
     max: [100, 'Match score cannot exceed 100'],
     default: 0
   },
+  scoreBreakdown: {
+    semanticSimilarity: { type: Number, default: 0 },
+    experienceMatch: { type: Number, default: 0 },
+    availabilityOverlap: { type: Number, default: 0 },
+    locationProximity: { type: Number, default: 0 },
+    userRating: { type: Number, default: 0 }
+  },
   commonSkills: [{
     type: String,
     trim: true
   }],
+  matchExplanation: {
+    type: String,
+    trim: true
+  },
+  confidenceScore: {
+    type: Number,
+    min: 0,
+    max: 100,
+    default: 50
+  },
+  mlPrediction: {
+    successProbability: { type: Number, min: 0, max: 1 },
+    recommendationReason: { type: String }
+  },
   status: {
     type: String,
     enum: {

@@ -1,19 +1,17 @@
 import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const PrivateRoute = ({ children }) => {
   const location = useLocation();
-  
-  // TODO: Replace with actual auth context
-  const isAuthenticated = false; // Get from auth context
-  const isLoading = false; // Get from auth context
+  const { isAuthenticated, loading } = useAuth();
 
   // Show loading state while checking authentication
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-gray-600 font-medium">Verifying authentication...</p>
         </div>
       </div>
     );

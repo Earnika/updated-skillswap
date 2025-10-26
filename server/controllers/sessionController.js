@@ -183,9 +183,13 @@ export const acceptSession = async (req, res) => {
     // Generate meeting link
     const meetingLink = generateMeetingLink(session);
 
+    // Generate video room ID for Agora
+    const videoRoomId = `session_${sessionId}_${Date.now()}`;
+
     // Update session
     session.status = 'accepted';
     session.meetingLink = meetingLink;
+    session.videoRoomId = videoRoomId;
     await session.save();
 
     // Send notification to learner

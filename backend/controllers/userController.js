@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { invalidateCache } = require('../middleware/cache');
 
 // @desc    Get all users
 // @route   GET /api/users
@@ -38,6 +39,7 @@ exports.getUsers = async (req, res) => {
         currentPage: parseInt(page),
         totalPages: Math.ceil(count / limit),
         totalUsers: count,
+        hasMore: page * limit < count,
       },
     });
   } catch (error) {

@@ -1,5 +1,6 @@
 const Skill = require('../models/Skill');
 const User = require('../models/User');
+const { invalidateCache } = require('../middleware/cache');
 
 // @desc    Create a new skill
 // @route   POST /api/skills
@@ -23,6 +24,10 @@ exports.createSkill = async (req, res) => {
     await User.findByIdAndUpdate(req.user._id, {
       $push: { skillsOffered: skill._id },
     });
+
+    // Invalidate cache
+    await invalidateCache('cache:/api/skills*');
+    await invalidateCache(`cache:/api/users/${req.user._id}`);
 
     res.status(201).json({
       success: true,
@@ -76,6 +81,7 @@ exports.getSkills = async (req, res) => {
         currentPage: parseInt(page),
         totalPages: Math.ceil(count / limit),
         totalSkills: count,
+        hasMore: page * limit < count,
       },
     });
   } catch (error) {
@@ -140,6 +146,10 @@ exports.updateSkill = async (req, res) => {
       runValidators: true,
     });
 
+    // Invalidate cache
+    await invalidateCache('cache:/api/skills*');
+    await invalidateCache(`cache:/api/users/${req.user._id}`);
+
     res.status(200).json({
       success: true,
       message: 'Skill updated successfully',
@@ -181,6 +191,10 @@ exports.deleteSkill = async (req, res) => {
     await User.findByIdAndUpdate(req.user._id, {
       $pull: { skillsOffered: skill._id },
     });
+
+    // Invalidate cache
+    await invalidateCache('cache:/api/skills*');
+    await invalidateCache(`cache:/api/users/${req.user._id}`);
 
     res.status(200).json({
       success: true,

@@ -1,0 +1,316 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                EMAIL NOTIFICATION SYSTEM - QUICK START                     ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🚀 SETUP (5 STEPS - 15 MINUTES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Install Dependencies
+────────────────────────────────────────────────────────────────────────────
+
+cd server
+npm install nodemailer handlebars bull node-cron
+
+
+STEP 2: Install Redis (for email queue)
+────────────────────────────────────────────────────────────────────────────
+
+# Using Docker (recommended)
+docker run -d -p 6379:6379 redis
+
+# Or install locally
+# Windows: Download from https://github.com/microsoftarchive/redis/releases
+# Mac: brew install redis && redis-server
+# Linux: sudo apt-get install redis-server
+
+
+STEP 3: Configure Environment Variables
+────────────────────────────────────────────────────────────────────────────
+
+Add to /server/.env:
+
+# Email Configuration
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
+EMAIL_FROM_NAME=SkillSwap Network
+EMAIL_FROM_ADDRESS=noreply@skillswap.com
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+
+# Client URL
+CLIENT_URL=http://localhost:3000
+
+
+STEP 4: Gmail App Password (if using Gmail)
+────────────────────────────────────────────────────────────────────────────
+
+1. Go to Google Account → Security
+2. Enable 2-Factor Authentication
+3. Go to App passwords
+4. Select "Mail" and "Other (Custom name)"
+5. Copy the 16-character password
+6. Paste into SMTP_PASS in .env
+
+
+STEP 5: Add to server.js
+────────────────────────────────────────────────────────────────────────────
+
+import emailRoutes from './routes/email.js';
+import { initializeEmailJobs } from './jobs/emailJobs.js';
+
+// Add routes
+app.use('/api/v1/email', emailRoutes);
+
+// Initialize email jobs (after DB connection)
+mongoose.connection.once('open', () => {
+  initializeEmailJobs();
+});
+
+
+✅ DONE! Email system is ready!
+
+
+🎯 WHAT YOU GET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📧 Email Templates
+   ✓ Welcome email
+   ✓ Email verification
+   ✓ Session request
+   ✓ Session accepted
+   ✓ Session reminders (24h, 1h)
+   ✓ Review request
+   ✓ New match notification
+   ✓ Weekly digest
+
+⚡ Email Queue
+   ✓ Non-blocking sending
+   ✓ Automatic retry (3 attempts)
+   ✓ Priority processing
+   ✓ Job tracking
+
+🎛️ User Preferences
+   ✓ Granular control
+   ✓ One-click unsubscribe
+   ✓ Transactional vs marketing
+   ✓ GDPR compliant
+
+🤖 Automated Emails
+   ✓ Session reminders
+   ✓ Weekly digest
+   ✓ Cron job scheduling
+
+
+📁 FILES CREATED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Configuration:
+✓ /server/config/email.js
+
+Templates:
+✓ /server/templates/emails/base.hbs
+✓ /server/templates/emails/welcome.hbs
+✓ /server/templates/emails/verification.hbs
+✓ /server/templates/emails/session-request.hbs
+✓ /server/templates/emails/session-accepted.hbs
+✓ /server/templates/emails/session-reminder.hbs
+✓ /server/templates/emails/review-request.hbs
+✓ /server/templates/emails/new-match.hbs
+✓ /server/templates/emails/weekly-digest.hbs
+
+Backend:
+✓ /server/services/emailService.js
+✓ /server/models/EmailPreference.js
+✓ /server/queues/emailQueue.js
+✓ /server/controllers/emailController.js
+✓ /server/routes/email.js
+✓ /server/jobs/emailJobs.js
+
+
+🔧 USAGE EXAMPLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Send Welcome Email:
+import { queueWelcomeEmail } from './queues/emailQueue.js';
+
+await queueWelcomeEmail(user);
+
+
+Send Verification Email:
+import { queueVerificationEmail } from './queues/emailQueue.js';
+
+const token = crypto.randomBytes(32).toString('hex');
+await queueVerificationEmail(user, token);
+
+
+Send Session Request:
+import { queueSessionRequestEmail } from './queues/emailQueue.js';
+
+await queueSessionRequestEmail(learner, teacher, session);
+
+
+Send Session Reminder:
+import { queueSessionReminderEmail } from './queues/emailQueue.js';
+
+await queueSessionReminderEmail(user, session, partner, 'teacher', 24);
+
+
+📊 API ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Get Email Preferences:
+GET /api/v1/email/preferences
+Authorization: Bearer {token}
+
+Update Preferences:
+PUT /api/v1/email/preferences
+{
+  "marketing": {
+    "weeklyDigest": false,
+    "newMatches": true
+  }
+}
+
+Unsubscribe (one-click):
+GET /api/v1/email/unsubscribe/:token
+
+Resubscribe:
+POST /api/v1/email/resubscribe
+
+
+🤖 AUTOMATED JOBS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Session Reminders (24 hours):
+- Runs: Every hour
+- Finds: Sessions starting in 24-25 hours
+- Sends: Reminder to teacher and learner
+
+Session Reminders (1 hour):
+- Runs: Every 15 minutes
+- Finds: Sessions starting in 1-1.25 hours
+- Sends: Final reminder
+
+Weekly Digest:
+- Runs: Every Monday at 9 AM
+- Includes: Weekly stats, upcoming sessions
+- Sends: Only if user has activity
+
+
+📧 EMAIL PROVIDERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Gmail (Development):
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+Limit: 500 emails/day
+
+SendGrid (Production - Recommended):
+SMTP_HOST=smtp.sendgrid.net
+SMTP_PORT=587
+Free: 100 emails/day
+
+AWS SES (Production):
+SMTP_HOST=email-smtp.us-east-1.amazonaws.com
+SMTP_PORT=587
+Cost: $0.10 per 1000 emails
+
+Mailgun (Production):
+SMTP_HOST=smtp.mailgun.org
+SMTP_PORT=587
+Free: 5,000 emails/month
+
+
+🧪 TESTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Test Email Sending:
+import { sendWelcomeEmail } from './services/emailService.js';
+
+const testUser = {
+  name: 'Test User',
+  email: 'test@example.com',
+  _id: 'test123'
+};
+
+await sendWelcomeEmail(testUser);
+
+
+Check Queue Status:
+import { getQueueStats } from './queues/emailQueue.js';
+
+const stats = await getQueueStats();
+console.log(stats);
+// { waiting: 5, active: 2, completed: 100, failed: 0 }
+
+
+Test Spam Score:
+1. Visit: https://www.mail-tester.com/
+2. Send email to provided address
+3. Check score (aim for 10/10)
+
+
+💡 BEST PRACTICES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Always queue emails (don't send directly)
+• Check user preferences before sending
+• Include unsubscribe link in all marketing emails
+• Use plain text alternatives
+• Test on multiple email clients
+• Monitor bounce and spam rates
+• Don't send to unverified emails
+• Keep email content concise
+• Use clear call-to-action buttons
+• Personalize with user's name
+
+
+🔒 DELIVERABILITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SPF Record (add to DNS):
+v=spf1 include:_spf.google.com ~all
+
+DKIM:
+Enable in email provider settings
+
+DMARC (add to DNS):
+v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com
+
+Sender Reputation:
+• Use consistent "From" address
+• Remove bounced emails
+• Monitor spam complaints
+• Warm up new domains
+
+
+📚 DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Complete Guide: /EMAIL_SYSTEM_IMPLEMENTATION_SUMMARY.md
+Email Config: /server/config/email.js
+Email Service: /server/services/emailService.js
+Email Queue: /server/queues/emailQueue.js
+
+
+🎉 YOU'RE ALL SET!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Your SkillSwap platform now has:
+✅ Professional email templates
+✅ Email queue system
+✅ User preferences
+✅ Automated scheduling
+✅ Production-ready
+
+Next: Configure .env and test sending!
+
+Questions? Check the documentation files.
+
+╚════════════════════════════════════════════════════════════════════════════╝

@@ -10,6 +10,7 @@ const {
 } = require('../controllers/skillController');
 const { protect } = require('../middleware/auth');
 const { validate } = require('../middleware/validation');
+const { cache } = require('../middleware/cache');
 
 const router = express.Router();
 
@@ -24,10 +25,10 @@ const skillValidation = [
 ];
 
 // Routes
-router.get('/', getSkills);
+router.get('/', cache(300), getSkills); // Cache for 5 minutes
 router.post('/', protect, skillValidation, validate, createSkill);
-router.get('/provider/:userId', getSkillsByProvider);
-router.get('/:id', getSkillById);
+router.get('/provider/:userId', cache(300), getSkillsByProvider); // Cache for 5 minutes
+router.get('/:id', cache(300), getSkillById); // Cache for 5 minutes
 router.put('/:id', protect, updateSkill);
 router.delete('/:id', protect, deleteSkill);
 

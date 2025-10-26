@@ -32,11 +32,30 @@ const bookingSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'completed', 'cancelled', 'rejected'],
+      enum: ['pending', 'accepted', 'in-progress', 'completed', 'cancelled', 'rejected'],
       default: 'pending',
+    },
+    startTime: {
+      type: Date,
+      // Alias for scheduledDate for clarity
+      get: function() {
+        return this.scheduledDate;
+      }
     },
     meetingLink: {
       type: String,
+    },
+    videoRoomId: {
+      type: String,
+      // Generated when session is accepted
+    },
+    actualDuration: {
+      type: Number,
+      // Actual duration of the video call in minutes
+    },
+    recordingUrl: {
+      type: String,
+      // URL to session recording if enabled
     },
     notes: {
       type: String,
@@ -63,9 +82,13 @@ const bookingSchema = new mongoose.Schema(
   }
 );
 
-// Index for queries
+// Indexes for performance optimization
 bookingSchema.index({ provider: 1, status: 1 });
 bookingSchema.index({ requester: 1, status: 1 });
 bookingSchema.index({ scheduledDate: 1 });
+bookingSchema.index({ status: 1 });
+bookingSchema.index({ createdAt: -1 });
+bookingSchema.index({ provider: 1, scheduledDate: 1 });
+bookingSchema.index({ requester: 1, scheduledDate: 1 });
 
 module.exports = mongoose.model('Booking', bookingSchema);

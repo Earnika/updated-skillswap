@@ -20,6 +20,10 @@ const skillOfferedSchema = new mongoose.Schema({
   description: {
     type: String,
     trim: true
+  },
+  embedding: {
+    type: [Number],
+    select: false // Don't include in queries by default for performance
   }
 }, { _id: false });
 
@@ -38,6 +42,10 @@ const skillWantedSchema = new mongoose.Schema({
     type: String,
     enum: ['beginner', 'intermediate', 'advanced', 'expert'],
     required: true
+  },
+  embedding: {
+    type: [Number],
+    select: false // Don't include in queries by default for performance
   }
 }, { _id: false });
 
@@ -107,6 +115,80 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 0,
     min: 0
+  },
+  preferences: {
+    notifications: {
+      email: {
+        sessionRequests: { type: Boolean, default: true },
+        sessionReminders: { type: Boolean, default: true },
+        newMatches: { type: Boolean, default: true },
+        reviewsReceived: { type: Boolean, default: true },
+        platformUpdates: { type: Boolean, default: false }
+      },
+      inApp: { type: Boolean, default: true }
+    },
+    privacy: {
+      profileVisibility: { 
+        type: String, 
+        enum: ['public', 'connections', 'private'], 
+        default: 'public' 
+      },
+      showLocation: { type: Boolean, default: true },
+      allowSessionRequests: { type: Boolean, default: true }
+    },
+    language: {
+      preferred: { type: String, default: 'en' },
+      timezone: { type: String, default: 'UTC' },
+      dateFormat: { type: String, default: 'MM/DD/YYYY' }
+    }
+  },
+  emailVerified: {
+    type: Boolean,
+    default: false
+  },
+  isAdmin: {
+    type: Boolean,
+    default: false
+  },
+  isBlocked: {
+    type: Boolean,
+    default: false
+  },
+  blockedAt: {
+    type: Date
+  },
+  blockedReason: {
+    type: String
+  },
+  gamification: {
+    totalPoints: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
+    level: {
+      type: String,
+      enum: ['Novice', 'Learner', 'Contributor', 'Expert', 'Master', 'Legend'],
+      default: 'Novice'
+    },
+    levelNumber: {
+      type: Number,
+      default: 1,
+      min: 1
+    },
+    streak: {
+      current: { type: Number, default: 0 },
+      longest: { type: Number, default: 0 },
+      lastLoginDate: { type: Date }
+    },
+    stats: {
+      sessionsCompleted: { type: Number, default: 0 },
+      sessionsTeaching: { type: Number, default: 0 },
+      sessionsLearning: { type: Number, default: 0 },
+      connectionsCount: { type: Number, default: 0 },
+      reviewsGiven: { type: Number, default: 0 },
+      fiveStarReviews: { type: Number, default: 0 }
+    }
   },
   createdAt: {
     type: Date,

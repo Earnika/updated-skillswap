@@ -1,0 +1,34 @@
+<h2>New Session Request! 📚</h2>
+
+<p>Hi {{teacherName}},</p>
+
+<p>Great news! <strong>{{learnerName}}</strong> has requested a skill exchange session with you.</p>
+
+<div class="info-box">
+  <p style="margin: 0 0 10px 0;"><strong>Session Details:</strong></p>
+  <p style="margin: 5px 0;"><strong>Skill:</strong> {{skillName}}</p>
+  <p style="margin: 5px 0;"><strong>Date:</strong> {{sessionDate}}</p>
+  <p style="margin: 5px 0;"><strong>Time:</strong> {{sessionTime}}</p>
+  <p style="margin: 5px 0;"><strong>Duration:</strong> {{duration}} minutes</p>
+  {{#if message}}
+  <p style="margin: 15px 0 5px 0;"><strong>Message from {{learnerName}}:</strong></p>
+  <p style="margin: 5px 0; padding: 10px; background: #fff; border-radius: 4px; font-style: italic;">
+    "{{message}}"
+  </p>
+  {{/if}}
+</div>
+
+<p>
+  <a href="{{acceptUrl}}" class="button">Accept Request</a>
+</p>
+
+<p style="text-align: center; margin-top: 20px;">
+  <a href="{{declineUrl}}" style="color: #666; text-decoration: none; font-size: 14px;">Decline Request</a>
+</p>
+
+<p style="margin-top: 30px;">You can also view this request and manage your schedule in your dashboard.</p>
+
+<p>
+  Best regards,<br>
+  <strong>The SkillSwap Team</strong>
+</p>

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, Eye, EyeOff, UserPlus } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, UserPlus, CheckCircle, XCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const Register = () => {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,6 +16,7 @@ const Register = () => {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [touched, setTouched] = useState({});
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -22,22 +26,64 @@ const Register = () => {
     }
   };
 
+  const handleBlur = (field) => {
+    setTouched(prev => ({ ...prev, [field]: true }));
+  };
+
+  // Password strength validation
+  const getPasswordStrength = (password) => {
+    const checks = {
+      length: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      lowercase: /[a-z]/.test(password),
+      number: /[0-9]/.test(password),
+      special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+    };
+    
+    const strength = Object.values(checks).filter(Boolean).length;
+    return { checks, strength };
+  };
+
+  const passwordStrength = getPasswordStrength(formData.password);
+
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.name) newErrors.name = 'Name is required';
+    
+    // Name validation
+    if (!formData.name.trim()) {
+      newErrors.name = 'Name is required';
+    } else if (formData.name.trim().length < 2) {
+      newErrors.name = 'Name must be at least 2 characters';
+    }
+    
+    // Email validation
     if (!formData.email) {
       newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Please enter a valid email address';
     }
+    
+    // Password validation
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else {
+      const { checks } = getPasswordStrength(formData.password);
+      if (!checks.length) {
+        newErrors.password = 'Password must be at least 8 characters';
+      } else if (!checks.uppercase) {
+        newErrors.password = 'Password must contain at least one uppercase letter';
+      } else if (!checks.number) {
+        newErrors.password = 'Password must contain at least one number';
+      }
     }
-    if (formData.password !== formData.confirmPassword) {
+    
+    // Confirm password validation
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = 'Please confirm your password';
+    } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
     }
+    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -45,13 +91,24 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
+    
     setIsLoading(true);
+    setErrors({});
+    
     try {
-      console.log('Register attempt:', formData);
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      navigate('/dashboard');
+      const result = await register({
+        name: formData.name.trim(),
+        email: formData.email.toLowerCase().trim(),
+        password: formData.password
+      });
+      
+      if (result.success) {
+        navigate('/dashboard');
+      } else {
+        setErrors({ submit: result.error });
+      }
     } catch (error) {
-      setErrors({ submit: error.response?.data?.message || 'Registration failed' });
+      setErrors({ submit: 'An unexpected error occurred. Please try again.' });
     } finally {
       setIsLoading(false);
     }
@@ -113,13 +170,72 @@ const Register = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={handleChange}
-                  className={`block w-full pl-10 pr-10 py-3 border ${errors.password ? 'border-red-300' : 'border-gray-300'} rounded-lg focus:ring-2 focus:ring-indigo-500`}
+                  onBlur={() => handleBlur('password')}
+                  className={`block w-full pl-10 pr-10 py-3 border ${errors.password ? 'border-red-300' : 'border-gray-300'} rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors`}
                   placeholder="••••••••"
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3.5">
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)} 
+                  className="absolute right-3 top-3.5 hover:text-gray-600 transition-colors"
+                >
                   {showPassword ? <EyeOff className="h-5 w-5 text-gray-400" /> : <Eye className="h-5 w-5 text-gray-400" />}
                 </button>
               </div>
+              
+              {/* Password Strength Indicator */}
+              {formData.password && (
+                <div className="mt-3 space-y-2">
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((level) => (
+                      <div
+                        key={level}
+                        className={`h-1 flex-1 rounded-full transition-all ${
+                          level <= passwordStrength.strength
+                            ? passwordStrength.strength <= 2
+                              ? 'bg-red-500'
+                              : passwordStrength.strength <= 3
+                              ? 'bg-yellow-500'
+                              : 'bg-green-500'
+                            : 'bg-gray-200'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center text-xs">
+                      {passwordStrength.checks.length ? (
+                        <CheckCircle className="h-3 w-3 text-green-500 mr-1" />
+                      ) : (
+                        <XCircle className="h-3 w-3 text-gray-300 mr-1" />
+                      )}
+                      <span className={passwordStrength.checks.length ? 'text-green-600' : 'text-gray-500'}>
+                        At least 8 characters
+                      </span>
+                    </div>
+                    <div className="flex items-center text-xs">
+                      {passwordStrength.checks.uppercase ? (
+                        <CheckCircle className="h-3 w-3 text-green-500 mr-1" />
+                      ) : (
+                        <XCircle className="h-3 w-3 text-gray-300 mr-1" />
+                      )}
+                      <span className={passwordStrength.checks.uppercase ? 'text-green-600' : 'text-gray-500'}>
+                        One uppercase letter
+                      </span>
+                    </div>
+                    <div className="flex items-center text-xs">
+                      {passwordStrength.checks.number ? (
+                        <CheckCircle className="h-3 w-3 text-green-500 mr-1" />
+                      ) : (
+                        <XCircle className="h-3 w-3 text-gray-300 mr-1" />
+                      )}
+                      <span className={passwordStrength.checks.number ? 'text-green-600' : 'text-gray-500'}>
+                        One number
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
               {errors.password && <p className="mt-2 text-sm text-red-600">{errors.password}</p>}
             </div>
 
@@ -129,12 +245,20 @@ const Register = () => {
                 <Lock className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" />
                 <input
                   name="confirmPassword"
-                  type="password"
+                  type={showConfirmPassword ? 'text' : 'password'}
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className={`block w-full pl-10 pr-3 py-3 border ${errors.confirmPassword ? 'border-red-300' : 'border-gray-300'} rounded-lg focus:ring-2 focus:ring-indigo-500`}
+                  onBlur={() => handleBlur('confirmPassword')}
+                  className={`block w-full pl-10 pr-10 py-3 border ${errors.confirmPassword ? 'border-red-300' : 'border-gray-300'} rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors`}
                   placeholder="••••••••"
                 />
+                <button 
+                  type="button" 
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)} 
+                  className="absolute right-3 top-3.5 hover:text-gray-600 transition-colors"
+                >
+                  {showConfirmPassword ? <EyeOff className="h-5 w-5 text-gray-400" /> : <Eye className="h-5 w-5 text-gray-400" />}
+                </button>
               </div>
               {errors.confirmPassword && <p className="mt-2 text-sm text-red-600">{errors.confirmPassword}</p>}
             </div>

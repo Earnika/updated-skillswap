@@ -26,12 +26,49 @@ api.interceptors.request.use(
 // Handle response errors
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Handle 401 - Unauthorized
+    if (error.response?.status === 401 && !originalRequest._retry) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      
+      // Don't redirect if already on login page
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
+      }
+      return Promise.reject(error);
     }
+
+    // Handle 403 - Forbidden
+    if (error.response?.status === 403) {
+      console.error('Access denied:', error.response.data?.message);
+    }
+
+    // Handle network errors with retry
+    if (!error.response && !originalRequest._retry) {
+      originalRequest._retry = true;
+      
+      // Wait 1 second and retry
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Check if back online
+      if (navigator.onLine) {
+        return api(originalRequest);
+      }
+    }
+
+    // Handle 5xx server errors with retry (max 2 retries)
+    if (error.response?.status >= 500 && !originalRequest._retryCount) {
+      originalRequest._retryCount = (originalRequest._retryCount || 0) + 1;
+      
+      if (originalRequest._retryCount < 2) {
+        await new Promise(resolve => setTimeout(resolve, 1000 * originalRequest._retryCount));
+        return api(originalRequest);
+      }
+    }
+
     return Promise.reject(error);
   }
 );

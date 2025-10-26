@@ -1,6 +1,8 @@
 import User from '../models/User.js';
 import Match from '../models/Match.js';
+import MatchFeedback from '../models/MatchFeedback.js';
 import { findBestMatches, calculateMatchScore } from '../utils/matchingAlgorithm.js';
+import { findEnhancedMatches, calculateEnhancedMatchScore } from '../utils/enhancedMatchingAlgorithm.js';
 
 // Simple in-memory cache for match calculations
 const matchCache = new Map();
@@ -79,8 +81,11 @@ export const getRecommendedMatches = async (req, res) => {
     // Get all other users
     const allUsers = await User.find({ _id: { $ne: currentUserId } });
     
-    // Calculate matches using algorithm
-    const matches = findBestMatches(currentUser, allUsers, 10);
+    // Use enhanced AI/ML algorithm if available, fallback to basic
+    const useEnhancedAlgorithm = process.env.USE_ENHANCED_MATCHING !== 'false';
+    const matches = useEnhancedAlgorithm 
+      ? await findEnhancedMatches(currentUser, allUsers, 10)
+      : findBestMatches(currentUser, allUsers, 10);
     
     // Get existing match records from database
     const existingMatches = await Match.find({
@@ -100,8 +105,11 @@ export const getRecommendedMatches = async (req, res) => {
       return {
         matchId: existingMatch?._id || null,
         matchScore: match.matchScore,
-        breakdown: match.breakdown,
+        breakdown: match.breakdown || match.scoreBreakdown,
         details: match.details,
+        matchExplanation: match.matchExplanation,
+        confidenceScore: match.confidenceScore,
+        mlPrediction: match.mlPrediction,
         status: existingMatch?.status || 'new',
         user: {
           id: match.user._id,

@@ -84,7 +84,14 @@ const skillSchema = new mongoose.Schema(
   }
 );
 
-// Index for search
+// Indexes for performance optimization
 skillSchema.index({ title: 'text', description: 'text', tags: 'text' });
+skillSchema.index({ provider: 1 });
+skillSchema.index({ category: 1 });
+skillSchema.index({ level: 1 });
+skillSchema.index({ isActive: 1 });
+skillSchema.index({ rating: -1 });
+skillSchema.index({ createdAt: -1 });
+skillSchema.index({ category: 1, level: 1, isActive: 1 });
 
 module.exports = mongoose.model('Skill', skillSchema);
