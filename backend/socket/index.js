@@ -12,9 +12,10 @@ const onlineUsers = new Map();
  * @returns {object} - Socket.io instance
  */
 const initializeSocket = (server) => {
+  const allowedOrigin = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+      origin: allowedOrigin,
       credentials: true,
       methods: ['GET', 'POST'],
     },

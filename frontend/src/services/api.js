@@ -29,6 +29,12 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    // Handle rate limiting separately to avoid repeated request storms
+    if (error.response?.status === 429) {
+      console.warn('Rate limited by API. Please wait before retrying.');
+      return Promise.reject(error);
+    }
+
     // Handle 401 - Unauthorized
     if (error.response?.status === 401 && !originalRequest._retry) {
       localStorage.removeItem('token');

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import api from '../services/api';
 import { 
   Send, 
   Paperclip, 
@@ -70,7 +70,7 @@ const Chat = () => {
 
   const fetchConversations = async () => {
     try {
-      const response = await axios.get('/api/v1/messages/conversations');
+      const response = await api.get('/messages/conversations');
       setConversations(response.data.data);
       setLoading(false);
     } catch (error) {
@@ -81,7 +81,7 @@ const Chat = () => {
 
   const fetchMessages = async (otherUserId) => {
     try {
-      const response = await axios.get(`/api/v1/messages/${otherUserId}`);
+      const response = await api.get(`/messages/${otherUserId}`);
       setMessages(response.data.data);
       setSocketMessages(response.data.data);
     } catch (error) {

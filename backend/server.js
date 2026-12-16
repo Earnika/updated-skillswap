@@ -15,6 +15,9 @@ dotenv.config();
 // Initialize Express app
 const app = express();
 
+// Trust reverse proxy (Render) so rate limiting uses the real client IP
+app.set('trust proxy', 1);
+
 // Rate limiting configuration (increased for development)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -24,10 +27,10 @@ const limiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Stricter rate limit for auth routes
+// Keep authentication strict in production but practical during local development.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // Limit each IP to 5 requests per windowMs
+  max: Number(process.env.AUTH_RATE_LIMIT_MAX) || (process.env.NODE_ENV === 'production' ? 5 : 100),
   message: 'Too many authentication attempts, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,
@@ -46,9 +49,10 @@ app.use(helmet.contentSecurityPolicy({
 }));
 
 // CORS Configuration
+const productionOrigin = (process.env.FRONTEND_URL || 'https://your-domain.com').replace(/\/+$/, '');
 const corsOptions = {
-  origin: process.env.NODE_ENV === 'production' 
-    ? process.env.FRONTEND_URL || 'https://your-domain.com'
+  origin: process.env.NODE_ENV === 'production'
+    ? productionOrigin
     : ['http://localhost:3000', 'http://127.0.0.1:3000'],
   credentials: true, // Allow cookies
   optionsSuccessStatus: 200,
@@ -99,6 +103,7 @@ app.use('/api/auth', authLimiter, authRoutes);
 
 // Apply all other API routes with general rate limiter
 app.use('/api', apiRoutes);
+app.use('/api/v1', apiRoutes);
 
 // Root Route
 app.get('/', (req, res) => {

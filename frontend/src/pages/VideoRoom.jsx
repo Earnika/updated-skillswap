@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import api from '../services/api';
 import VideoCall from '../components/video/VideoCall';
 import { 
   MessageSquare, 
@@ -44,7 +44,7 @@ const VideoRoom = () => {
       setLoading(true);
 
       // Check if user can join
-      const canJoinResponse = await axios.get(`/api/v1/video/can-join/${sessionId}`);
+      const canJoinResponse = await api.get(`/video/can-join/${sessionId}`);
       
       if (!canJoinResponse.data.canJoin) {
         setError(canJoinResponse.data.message);
@@ -53,11 +53,11 @@ const VideoRoom = () => {
       }
 
       // Get session details
-      const sessionResponse = await axios.get(`/api/v1/video/session/${sessionId}`);
+      const sessionResponse = await api.get(`/video/session/${sessionId}`);
       setSessionInfo(sessionResponse.data.data);
 
       // Generate token
-      const tokenResponse = await axios.post(`/api/v1/video/token/${sessionId}`);
+      const tokenResponse = await api.post(`/video/token/${sessionId}`);
       setVideoConfig(tokenResponse.data.data);
 
       setLoading(false);
@@ -71,7 +71,7 @@ const VideoRoom = () => {
   const handleLeaveCall = async (duration) => {
     try {
       // End session
-      await axios.post(`/api/v1/video/end/${sessionId}`, {
+      await api.post(`/video/end/${sessionId}`, {
         duration: Math.floor(duration / 60), // Convert seconds to minutes
       });
 

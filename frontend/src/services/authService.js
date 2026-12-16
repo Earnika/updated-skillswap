@@ -3,18 +3,20 @@ import api from './api';
 export const authService = {
   register: async (userData) => {
     const response = await api.post('/auth/register', userData);
-    if (response.data.data.token) {
-      localStorage.setItem('token', response.data.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.data.user));
+    const { token, accessToken, user } = response.data.data;
+    if (token || accessToken) {
+      localStorage.setItem('token', token || accessToken);
+      localStorage.setItem('user', JSON.stringify(user));
     }
     return response.data;
   },
 
   login: async (credentials) => {
     const response = await api.post('/auth/login', credentials);
-    if (response.data.data.token) {
-      localStorage.setItem('token', response.data.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.data.user));
+    const { token, accessToken, user } = response.data.data;
+    if (token || accessToken) {
+      localStorage.setItem('token', token || accessToken);
+      localStorage.setItem('user', JSON.stringify(user));
     }
     return response.data;
   },
